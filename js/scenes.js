@@ -19,7 +19,7 @@
   function dog(x, y, s) {
     if (HIDE_DOG) return '';
     s = s || 1;
-    const h = 58 * s, w = h * BAEKGU_AR;
+    const h = 64 * s, w = h * BAEKGU_AR;
     const bx = x + 74 * s - w, by = y + 46 * s - h;
     const f = n => n.toFixed(1);
     return `<g>

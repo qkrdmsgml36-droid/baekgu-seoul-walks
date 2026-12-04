@@ -1,5 +1,5 @@
 /* Baekgu's Seoul Walks — offline shell + map tile cache */
-const VERSION = 'bsw-v0.1.1';
+const VERSION = 'bsw-v0.1.2';
 const SHELL = [
   './', './index.html', './css/app.css', './js/app.js', './js/scenes.js', './data/courses.js',
   './img/baekgu-avatar.png', './img/baekgu-hero.png', './img/baekgu-walk.png', './img/icon-192.png', './img/icon-512.png',

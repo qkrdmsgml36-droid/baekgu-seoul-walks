@@ -1,0 +1,22 @@
+{
+  "name": "Baekgu's Seoul Walks",
+  "short_name": "Baekgu Seoul",
+  "description": "Fourteen quiet walking routes through Seoul — hanok alleys, cafés, markets and river paths. Offline route sketches, no account.",
+  "start_url": "./index.html#/",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FBF4E6",
+  "theme_color": "#FBF4E6",
+  "lang": "en",
+  "categories": ["travel", "navigation"],
+  "icons": [
+    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Free walks", "url": "./index.html#/" },
+    { "name": "Trip Pass", "url": "./index.html#/pass" }
+  ]
+}

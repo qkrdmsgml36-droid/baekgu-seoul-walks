@@ -11,9 +11,12 @@ The version you can open on a phone **right now**. No build step, no server, no 
 index.html              shell + MapLibre CDN (pinned, SRI)
 css/app.css             design system (cream paper, saekdong accents, serif display)
 js/app.js               state, routing (hash), map, paywall, walking mode, i18n
-js/scenes.js            hand-built SVG illustration per course (14 scenes)
+js/scenes.js            hand-built SVG illustration per course (offline fallback when a photo cannot load)
+img/courses/*.jpg       real Seoul photo per course, 900x520, from Wikimedia Commons (see data/photo-credits.js)
 data/courses.json       source of truth: 14 courses, 100 stops, EN + KO
 data/courses.js         generated from the JSON — the app reads this (file:// has no fetch)
+data/photo-credits.js   author + licence + Commons page for each course photo (shown on the Info screen)
+tools/                  photo search/fetch scripts (Wikimedia Commons API, no key) + photo_credits.json
 img/                    Baekgu avatar / hero / walk character / PWA icons
 manifest.webmanifest    PWA manifest
 sw.js                   offline shell + map tile cache (400 tiles, LRU)

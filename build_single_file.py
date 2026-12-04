@@ -8,6 +8,7 @@ Output: downloads/baekgu-seoul-walks.html
   offline route sketch when the library or the tiles cannot load.
 """
 import base64
+import json
 import pathlib
 import re
 
@@ -33,8 +34,14 @@ IMAGES = {
 html = read('index.html')
 css = read('css/app.css')
 data = read('data/courses.js')
+credits = read('data/photo-credits.js')
 scenes = read('js/scenes.js')
 appjs = read('js/app.js')
+
+# course photos -> one JS map of data URIs (used instead of img/courses/*.jpg)
+course_ids = [c['id'] for c in json.loads(read('data/courses.json'))['courses']]
+photo_map = {cid: data_uri(f'img/courses/{cid}.jpg', 'image/jpeg') for cid in course_ids}
+photos_js = 'window.BAEKGU_PHOTOS = ' + json.dumps(photo_map) + ';'
 
 # inline css
 html = html.replace('<link rel="stylesheet" href="css/app.css">', f'<style>\n{css}\n</style>')
@@ -50,8 +57,9 @@ for ref, (src, mime) in IMAGES.items():
 
 # scripts: inlined in dependency order, MapLibre stays CDN
 html = html.replace('<script src="data/courses.js" defer></script>', f'<script>\n{data}\n</script>')
+html = html.replace('<script src="data/photo-credits.js" defer></script>', f'<script>\n{credits}\n</script>')
 html = html.replace('<script src="js/scenes.js" defer></script>', f'<script>\n{scenes}\n</script>')
-html = html.replace('<script src="js/app.js" defer></script>', f'<script>\n{appjs}\n</script>')
+html = html.replace('<script src="js/app.js" defer></script>', f'<script>\n{photos_js}\n</script>\n<script>\n{appjs}\n</script>')
 # inlined scripts must run after MapLibre; remove defer from the CDN tag
 html = html.replace('crossorigin="anonymous" defer></script>', 'crossorigin="anonymous"></script>')
 

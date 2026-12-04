@@ -1,9 +1,13 @@
 /* Baekgu's Seoul Walks — offline shell + map tile cache */
-const VERSION = 'bsw-v0.1.2';
+const VERSION = 'bsw-v0.1.3';
 const SHELL = [
-  './', './index.html', './css/app.css', './js/app.js', './js/scenes.js', './data/courses.js',
+  './', './index.html', './css/app.css', './js/app.js', './js/scenes.js', './data/courses.js', './data/photo-credits.js',
   './img/baekgu-avatar.png', './img/baekgu-hero.png', './img/baekgu-walk.png', './img/icon-192.png', './img/icon-512.png',
-  './img/apple-touch-icon.png', './manifest.webmanifest'
+  './img/apple-touch-icon.png', './manifest.webmanifest',
+  './img/courses/bukchon.jpg', './img/courses/cheonggye.jpg', './img/courses/namsan.jpg', './img/courses/seongsu.jpg',
+  './img/courses/seochon.jpg', './img/courses/naksan.jpg', './img/courses/hongdae.jpg', './img/courses/banpo.jpg',
+  './img/courses/ikseon.jpg', './img/courses/gyeongbok.jpg', './img/courses/euljiro.jpg', './img/courses/haebangchon.jpg',
+  './img/courses/mangwon.jpg', './img/courses/jeongdong.jpg'
 ];
 const TILE_HOSTS = ['tiles.openfreemap.org'];
 const CDN_HOSTS = ['cdn.jsdelivr.net'];

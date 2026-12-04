@@ -7,6 +7,37 @@
   if (!DATA) { document.getElementById('app').innerHTML = '<p style="padding:40px;text-align:center">Data failed to load.</p>'; return; }
   const COURSES = DATA.courses;
   const PASS_PRICE = DATA.meta.price_usd;
+  const IMG = { avatar: 'img/baekgu-avatar.png', dog: 'img/baekgu-walk.png', hero: 'img/baekgu-hero.png' };
+  const CREDITS = window.PHOTO_CREDITS || {};
+  const INLINE_PHOTOS = window.BAEKGU_PHOTOS || {};   // set by the single-file build
+
+  function coursePhoto(id) {
+    return INLINE_PHOTOS[id] || `img/courses/${id}.jpg`;
+  }
+
+  /* Real photo on top of the offline SVG sketch. The sketch stays underneath as the
+     fallback: if the photo cannot load, the layer removes itself and the drawing shows. */
+  function photoLayer(c, modifier, withDog) {
+    const src = coursePhoto(c.id);
+    return `<div class="photo-layer ${modifier || ''}">
+      <img class="photo" src="${src}" alt="${h(L(c.title))}" loading="lazy" decoding="async"
+        onload="this.parentNode.classList.add('on')"
+        onerror="this.parentNode.remove()">
+      <span class="photo-shade"></span>
+      ${withDog === false ? '' : '<img class="photo-dog" src="' + IMG.dog + '" alt="" aria-hidden="true">'}
+    </div>`;
+  }
+
+  function hydratePhotos() {
+    document.querySelectorAll('.photo-layer').forEach(layer => {
+      const img = layer.querySelector('img.photo');
+      if (!img) return;
+      if (img.complete) {
+        if (img.naturalWidth) layer.classList.add('on');
+        else layer.remove();
+      }
+    });
+  }
 
   const STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
   const ICON = {
@@ -78,6 +109,8 @@
       demoText: 'This is a v0.1 preview build. The Trip Pass button simulates a purchase locally so the unlocked screens can be reviewed; it does not charge anything. Course coordinates are curated estimates and are re-checked before any store release.',
       dataText: 'Map tiles by OpenFreeMap (free public instance, no key). Map data © OpenStreetMap contributors, ODbL. Rendering by MapLibre GL JS. Course text, Korean names and Baekgu tips are original to this app.',
       credits: 'Made for walkers who would rather look up than hurry.',
+      photoTitle: 'Photographs',
+      photoText: 'Course photos are real Seoul places, from Wikimedia Commons, resized for the app. Each is used under the licence shown; tap the licence to see the original file and its author.',
       offlinePacks: 'Offline packs', offlinePacksText: 'Route sketches work offline today. Full offline map tiles ship in v0.2 as bundled packs (~50 MB per district).',
       support: 'If something is wrong', supportText: 'A stop that has closed, a gate that is locked, a better bench — tell us and it goes into the next content update.',
       freeIncludes: 'Free walks', passIncludes: 'Trip Pass walks'
@@ -131,6 +164,8 @@
       demoText: 'v0.1 미리 보기 빌드입니다. 트립 패스 버튼은 잠긴 화면을 확인할 수 있도록 기기 안에서 결제를 흉내만 내고 실제로 청구하지 않습니다. 코스 좌표는 직접 고른 추정값이며 스토어 출시 전에 다시 검수합니다.',
       dataText: '지도 타일 OpenFreeMap(무료 공개 인스턴스, 키 없음). 지도 데이터 © OpenStreetMap contributors, ODbL. 렌더링 MapLibre GL JS. 코스 문안·한글 이름·백구 한마디는 이 앱의 창작물입니다.',
       credits: '서두르기보다 고개를 들고 걷는 사람에게.',
+      photoTitle: '사진 출처',
+      photoText: '코스 사진은 위키미디어 공용의 실제 서울 사진을 앱 크기에 맞게 줄인 것입니다. 각 사진은 표시된 라이선스로 쓰이며, 라이선스를 누르면 원본 파일과 촬영자를 볼 수 있습니다.',
       offlinePacks: '오프라인 팩', offlinePacksText: '지금은 경로 스케치가 오프라인에서 열립니다. 전체 오프라인 지도 타일은 v0.2에서 동네별 팩(약 50MB)으로 들어갑니다.',
       support: '이상한 점이 있다면', supportText: '닫힌 가게, 잠긴 문, 더 좋은 벤치. 알려 주시면 다음 콘텐츠 업데이트에 반영합니다.',
       freeIncludes: '무료 산책', passIncludes: '트립 패스 산책'
@@ -288,7 +323,7 @@
   function topbar() {
     return `<header class="topbar">
       <a class="brand" href="#/" data-act="go" data-view="home">
-        <span class="brand-mark"><img src="img/baekgu-avatar.png" alt=""></span>
+        <span class="brand-mark"><img src="${IMG.avatar}" alt=""></span>
         <span class="brand-text">
           <span class="brand-title">${h(t('brand'))}</span>
           <span class="brand-sub">${h(t('brandSub'))}</span>
@@ -318,6 +353,7 @@
     return `<article class="card ${open ? '' : 'locked'}" data-act="open" data-id="${c.id}" role="button" tabindex="0" aria-label="${h(L(c.title))}">
       <div class="card-art">
         ${window.baekguScene(c.motif, c.accent, c.id)}
+        ${photoLayer(c)}
         ${badge}
         <button class="card-save ${saved ? 'on' : ''}" data-act="save" data-id="${c.id}" aria-label="Save">${saved ? ICON.heartOn : ICON.heart}</button>
       </div>
@@ -364,7 +400,7 @@
           <h1>${t('h1')}</h1>
           <p>${h(t('lead'))}</p>
         </div>
-        <div class="hero-dog"><img src="img/baekgu-hero.png" alt="Baekgu the jindo"></div>
+        <div class="hero-dog"><img src="${IMG.hero}" alt="Baekgu the jindo"></div>
         <div class="hero-chips">
           <span class="chip">${h(t('chipWalks'))}</span>
           <span class="chip">${h(t('chipStops'))}</span>
@@ -382,7 +418,7 @@
       <div class="section-head"><h2 style="font-size:16px">${h(t('baekguSays'))}</h2></div>
       <div class="intro-card" style="margin-top:0">
         <div style="display:flex;gap:11px;align-items:flex-start">
-          <img src="img/baekgu-avatar.png" style="width:40px;height:40px;border-radius:50%;border:1.5px solid rgba(196,85,59,.3);flex:none" alt="">
+          <img src="${IMG.avatar}" style="width:40px;height:40px;border-radius:50%;border:1.5px solid rgba(196,85,59,.3);flex:none" alt="">
           <p style="font-size:13px">${h(S.lang === 'ko' ? '지도는 길을 알려 주지만, 걸어야 아는 건 지도에 없어요. 저는 그 사이를 걷습니다.' : 'Maps tell you the way. They never tell you why. That part is mine.')}</p>
         </div>
       </div>`;
@@ -395,7 +431,9 @@
     const doneSet = S.progress[c.id] || [];
     const hero = `<section class="course-hero">
       <div class="art">${window.baekguScene(c.motif, c.accent, 'hero-' + c.id, { noDog: true })}</div>
+      ${photoLayer(c, 'hero-photo', false)}
       <div class="veil"></div>
+      <img class="hero-dog" src="${IMG.dog}" alt="" aria-hidden="true">
       <button class="back-btn" data-act="back" aria-label="Back">${ICON.back}</button>
       <button class="back-btn share-btn" data-act="share" data-id="${c.id}" aria-label="Share">${ICON.share}</button>
       <div class="head">
@@ -452,7 +490,7 @@
       <div class="intro-card">
         <p>${h(L(c.intro))}</p>
         <div class="baekgu-line">
-          <img src="img/baekgu-avatar.png" alt="">
+          <img src="${IMG.avatar}" alt="">
           <p><b>${h(t('baekguSays'))}</b>${h(L(c.baekgu))}</p>
         </div>
         <div style="margin-top:13px">
@@ -541,6 +579,15 @@
         <p>${h(t('supportText'))}</p>
       </div>
       <div class="panel">
+        <h3>${h(t('photoTitle'))}</h3>
+        <p style="font-size:12px">${h(t('photoText'))}</p>
+        <ul class="photo-credits">${COURSES.map(c => {
+          const cr = CREDITS[c.id];
+          if (!cr) return '';
+          return `<li><b>${h(L(c.title))}</b><span>${h(cr.t)} · ${h(cr.a)} · <a href="${cr.u}" target="_blank" rel="noreferrer">${h(cr.l)}</a></span></li>`;
+        }).join('')}</ul>
+      </div>
+      <div class="panel">
         <div class="kv"><span>${h(t('version'))}</span><b>${h(DATA.meta.version)}</b></div>
         <div class="kv"><span>${h(t('updated'))}</span><b>${h(DATA.meta.updated)}</b></div>
         <div class="kv"><span>${h(t('stopsTotal'))}</span><b>${COURSES.reduce((a, c) => a + c.stops.length, 0)}</b></div>
@@ -548,7 +595,7 @@
         <div class="kv"><span>${h(t('lang'))}</span><b>${S.lang.toUpperCase()}</b></div>
       </div>
       <div class="intro-card" style="text-align:center">
-        <img src="img/baekgu-avatar.png" style="width:54px;height:54px;border-radius:50%;margin:0 auto 8px;border:1.5px solid rgba(196,85,59,.3)" alt="">
+        <img src="${IMG.avatar}" style="width:54px;height:54px;border-radius:50%;margin:0 auto 8px;border:1.5px solid rgba(196,85,59,.3)" alt="">
         <p style="font-style:italic;color:var(--ink-3)">${h(t('credits'))}</p>
       </div>`;
   }
@@ -662,6 +709,7 @@
     }
     const navEl = document.getElementById('navSlot');
     navEl.innerHTML = nav();
+    hydratePhotos();
     const offline = document.getElementById('offlineSlot');
     offline.innerHTML = navigator.onLine === false ? `<div class="offline-strip">${ICON.bulb}<span>${h(t('offline'))}</span></div>` : '';
     renderWalkbar();
@@ -784,7 +832,7 @@
     if (ev.target && ev.target.id === 'q') {
       S.q = ev.target.value;
       const list = $('#courseList');
-      if (list) list.innerHTML = listHTML();
+      if (list) { list.innerHTML = listHTML(); hydratePhotos(); }
     }
   });
 

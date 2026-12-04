@@ -29,7 +29,7 @@ PHOTOS = {
     'cheonggye': dict(file='File:Cheonggyecheon stream with flowers and bridge at sunrise near Cheonggye Plaza in Seoul.jpg', focus_y=0.5),
     'namsan':    dict(file='File:Namsan Tower sunset, Seoul.jpg', focus_y=0.5),
     'seongsu':   dict(file='File:Cafe storefront in Seongsu-dong.jpg', focus_y=0.5),
-    'seochon':   dict(file='File:Seochon Dae-o Bookstore.jpg', focus_y=0.5),
+    'seochon':   dict(file='File:Seochon Dae-o Bookstore.jpg', focus_y=0.5, trim_left=0.065),
     'naksan':    dict(file='File:20240601 144028 Fortress Wall of Seoul - Seoul 02.jpg', focus_y=0.5),
     'hongdae':   dict(file='File:Gyeonguiseon Forest Trail Park and Ttaeng-ttaeng Street in Seoul (near Hongdae, 1).jpg', focus_y=0.5),
     'banpo':     dict(file='File:Banpo Bridge Moonlight Rainbow Fountain at night - 2023-08-14.jpg', focus_y=0.5),
@@ -85,8 +85,11 @@ def fetch(url):
         return r.read()
 
 
-def crop(img, focus_x=0.5, focus_y=0.5):
+def crop(img, focus_x=0.5, focus_y=0.5, trim_left=0.0):
     tw, th = TARGET
+    if trim_left:
+        cut = int(round(img.width * trim_left))
+        img = img.crop((cut, 0, img.width, img.height))
     src_ratio = img.width / img.height
     dst_ratio = tw / th
     if src_ratio > dst_ratio:            # too wide -> crop width
@@ -118,7 +121,7 @@ def main():
             raise SystemExit(f'{cid}: licence not accepted: {lic} ({m["title"]})')
         raw = fetch(m['thumb'])
         img = Image.open(io.BytesIO(raw)).convert('RGB')
-        out = crop(img, spec.get('focus_x', 0.5), spec.get('focus_y', 0.5))
+        out = crop(img, spec.get('focus_x', 0.5), spec.get('focus_y', 0.5), spec.get('trim_left', 0.0))
         path = OUT / f'{cid}.jpg'
         out.save(path, 'JPEG', quality=76, optimize=True, progressive=True)
         credits[cid] = {

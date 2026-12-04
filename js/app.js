@@ -271,7 +271,7 @@
       const msg = String((ev && ev.error && ev.error.message) || '');
       if (/Failed to fetch|NetworkError|Load failed|ERR_|CORS/i.test(msg)) fallback();
     });
-    mapTimer = setTimeout(() => { if (!mapAlive) fallback(); }, 9000);
+    mapTimer = setTimeout(() => { if (!mapAlive) fallback(); }, 14000);
 
     function fallback() {
       if (!wrap) return;
